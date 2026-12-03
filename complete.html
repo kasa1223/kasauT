@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="config.js"></script>
+<title>주문완료 – object</title>
+<style>
+:root{--bg:#fff;--fg:#111;--sub:#666;--line:#e5e5e5;--card:#f5f5f5}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--fg:#f2f2f2;--sub:#a0a0a0;--line:#2e2e2e;--card:#1b1b1b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;font-size:13px}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+.top{background:#000;color:#fff;text-align:center;font-size:12px;padding:10px}
+.logo{font-size:30px;font-weight:800;letter-spacing:-1px;padding:22px 0 18px}
+h1{text-align:center;font-size:20px;margin:70px 0 10px}
+.msg{text-align:center;color:var(--sub);line-height:1.8;margin-bottom:36px}
+.box{border:1px solid var(--line)}
+.row{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row img{width:56px;height:56px;border-radius:4px;object-fit:cover}
+.row div{flex:1}.row b{white-space:nowrap}
+.tot{display:flex;justify-content:space-between;padding:18px 16px;background:var(--card);font-weight:700;margin-top:16px}
+.btn{display:block;width:260px;margin:40px auto 100px;text-align:center;background:#000;color:#fff;padding:14px;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<div class="top">[오브젝트 서교점:토마쓰리] 뒹굴뒹굴 겨울일기 ›</div>
+<div class="wrap">
+ <div class="logo">object<sup style="font-size:10px">●</sup></div>
+ <h1>주문이 완료되었습니다</h1>
+ <p class="msg">주문해 주셔서 감사합니다.<br>테스트용 사이트이므로 실제 결제와 배송은 이루어지지 않습니다.</p>
+ <div class="box" id="items"></div>
+ <div class="tot"><span>결제금액</span><span id="sum">0원</span></div>
+ <a class="btn" href="index.html">쇼핑 계속하기</a>
+</div>
+<script>
+(function(){
+ var won=function(n){return n.toLocaleString()+"원"};
+ try{
+  var o=JSON.parse(sessionStorage.getItem("ut_order")||"null");
+  if(o&&o.items){
+   var t=0;
+   document.getElementById("items").innerHTML=o.items.map(function(p){var q=p.qty||1;t+=p.price*q;return '<div class="row"><img alt="" src="'+p.img+'"><div>'+p.name+'<br><span style="color:var(--sub)">수량 '+q+'개</span></div><b>'+won(p.price*q)+'</b></div>'}).join("");
+   document.getElementById("sum").textContent=won(t+3000)+" (배송비 3,000원 포함)";
+  }
+  // 결과 재전송(이미 저장된 세션 ID는 시트 쪽에서 중복 제외)
+  var pl=sessionStorage.getItem("ut_payload");
+  if(pl&&window.UT&&UT.SHEET_URL&&!sessionStorage.getItem("ut_resent")){
+   sessionStorage.setItem("ut_resent","1");
+   fetch(UT.SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:pl,keepalive:true}).catch(function(){});
+  }
+ }catch(e){}
+})();
+</script>
+</body>
+</html>
